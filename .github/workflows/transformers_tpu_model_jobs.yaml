@@ -118,6 +118,21 @@ jobs:
           mkdir -p "$TORCH_TPU_TIER3_COMPILATION_CACHE_ROOT"
           bash "$SCRIPTS/cache_sync.sh" "$TPU_COMPILE_CACHE_BUCKET" "$TORCH_TPU_TIER3_COMPILATION_CACHE_ROOT"
 
+      # A Hub cache on the NFS volume made download-heavy tests about 2x slower on the dev VM, and the volume is
+      # shared with the compilation cache, so the checkpoints go to the local disk when it has room.
+      - name: Choose the Hub cache disk
+        shell: bash
+        run: |
+          df -h / /mnt/cache /dev/shm || true
+          free_gb=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+          if [ "$free_gb" -ge 400 ]; then
+            echo "HUB_CACHE_DIR=/root/tpu-ci-hub/$(basename "$HUB_CACHE_ROOT")" >> "$GITHUB_ENV"
+            echo "Hub cache on the local disk (${free_gb} GB free)"
+          else
+            echo "HUB_CACHE_DIR=$HUB_CACHE_ROOT" >> "$GITHUB_ENV"
+            echo "Hub cache on /mnt/cache: only ${free_gb} GB free on the local disk"
+          fi
+
       - name: Run the tests (${{ inputs.machine_type }})
         shell: bash
         env:
@@ -134,7 +149,7 @@ jobs:
             --report-name-prefix "$REPORT_NAME_PREFIX" \
             --single-report "$SINGLE_REPORT" \
             --pytest-marker "$PYTEST_MARKER" \
-            --hub-cache-root "$HUB_CACHE_ROOT" \
+            --hub-cache-root "$HUB_CACHE_DIR" \
             --logs-dir tpu_logs \
             --job-link "$JOB_LINK"
 
@@ -151,7 +166,7 @@ jobs:
         if: ${{ always() }}
         shell: bash
         run: |
-          rm -rf "$HUB_CACHE_ROOT" /dev/shm/torch_tpu_cache/ci-w*
+          rm -rf "${HUB_CACHE_DIR:-$HUB_CACHE_ROOT}" "$HUB_CACHE_ROOT" /dev/shm/torch_tpu_cache/ci-w*
 
       - name: Upload the reports
         if: ${{ always() }}
