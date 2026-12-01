@@ -39,6 +39,9 @@ on:
         description: "Whether the CI infrastructure (slack reporting) succeeded"
         value: ${{ jobs.send_results.outputs.is_slack_reporting_job_ok == 'true' }}
 
+permissions:
+  contents: read
+
 env:
   # More slices than runners, so that a runner finishing early takes the next one.
   NUM_SLICES: 4

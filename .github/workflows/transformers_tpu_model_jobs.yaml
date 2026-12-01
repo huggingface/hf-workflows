@@ -38,6 +38,9 @@ on:
         default: false
         type: boolean
 
+permissions:
+  contents: read
+
 env:
   HF_HOME: /mnt/cache
   TRANSFORMERS_IS_CI: yes
