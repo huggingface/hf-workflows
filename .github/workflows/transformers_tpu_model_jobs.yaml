@@ -174,7 +174,6 @@ jobs:
         with:
           name: tpu_batch_${{ inputs.report_name_prefix }}_${{ inputs.machine_type }}_${{ inputs.slice_id }}
           path: reports
-          retention-days: 1
 
       - name: Upload the logs
         if: ${{ always() }}
