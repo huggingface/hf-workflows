@@ -486,8 +486,7 @@ jobs:
     secrets: inherit
 
   check_new_failures:
-    # Temporarily skip for scheduled runs (no pr_number). Re-enable in a few days.
-    if: ${{ !cancelled() && needs.send_results.result == 'success' && inputs.pr_number != '' }}
+    if: ${{ !cancelled() && needs.send_results.result == 'success' }}
     name: Check new failures
     needs: send_results
     # Local path so it always matches this commit (which has the runs_on input),
