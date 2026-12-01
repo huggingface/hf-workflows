@@ -153,6 +153,8 @@ jobs:
             --logs-dir tpu_logs \
             --job-link "$JOB_LINK"
 
+      # Before a TPU CI runs on PR comments (`run-slow`), this step needs a security guard: it runs with the bucket
+      # write token after the tested code has run in the same container, and later runs use the cache it uploads.
       - name: Publish the compilation cache
         if: ${{ !cancelled() }}
         continue-on-error: true
