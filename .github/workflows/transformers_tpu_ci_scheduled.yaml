@@ -58,14 +58,14 @@ jobs:
       folder_slices: ${{ steps.set-matrix.outputs.folder_slices }}
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.commit_sha }}
           fetch-depth: 0
           persist-credentials: false
 
       - name: Checkout the scripts
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
@@ -74,7 +74,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version-file: .python-version
 
@@ -148,7 +148,7 @@ jobs:
     name: Slack Report
     needs: [setup, run_models_single_gpu, run_models_multi_gpu, run_pipelines_torch_gpu]
     if: ${{ always() }}
-    uses: huggingface/transformers/.github/workflows/slack-report.yml@8c1c9c21337274881a41e13d61f9a1ce47a89204  # main
+    uses: huggingface/transformers/.github/workflows/slack-report.yml@6abd9725ee7d809dc974991f8ff6c958afb63a3a  # main
     with:
       job: ${{ inputs.job }}
       # This would be `skipped` if `setup` is skipped.
