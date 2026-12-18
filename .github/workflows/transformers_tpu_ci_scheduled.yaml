@@ -86,6 +86,8 @@ jobs:
         run: |
           python3 ../hf-workflows/scripts/transformers_tpu/split_folders.py --subdirs "$subdirs" --num-slices "$NUM_SLICES" >> "$GITHUB_OUTPUT"
 
+  # No multi-gpu jobs: a torch_tpu process can use only one chip, so they would only repeat
+  # the single-gpu tests or fail on the other chips.
   run_models_single_gpu:
     if: ${{ inputs.job == 'run_models_gpu' }}
     name: Model tests (single-gpu)
@@ -105,32 +107,13 @@ jobs:
       pytest_marker: ${{ inputs.pytest_marker }}
     secrets: inherit
 
-  run_models_multi_gpu:
-    if: ${{ !cancelled() && inputs.job == 'run_models_gpu' && needs.setup.result == 'success' }}
-    name: Model tests (multi-gpu)
-    needs: [setup, run_models_single_gpu]
-    strategy:
-      fail-fast: false
-      matrix:
-        slice_id: ${{ fromJSON(needs.setup.outputs.slice_ids) }}
-    uses: ./.github/workflows/transformers_tpu_model_jobs.yaml
-    with:
-      folder_slices: ${{ needs.setup.outputs.folder_slices }}
-      machine_type: multi-gpu
-      slice_id: ${{ matrix.slice_id }}
-      runner_group: ${{ inputs.runner_group }}
-      docker: ${{ inputs.docker }}
-      commit_sha: ${{ inputs.commit_sha || github.sha }}
-      pytest_marker: ${{ inputs.pytest_marker }}
-    secrets: inherit
-
   run_pipelines_torch_gpu:
     if: ${{ inputs.job == 'run_pipelines_torch_gpu' }}
     name: PyTorch pipelines
     strategy:
       fail-fast: false
       matrix:
-        machine_type: [single-gpu, multi-gpu]
+        machine_type: [single-gpu]
     uses: ./.github/workflows/transformers_tpu_model_jobs.yaml
     with:
       folder_slices: '[["pipelines"]]'
@@ -146,7 +129,7 @@ jobs:
 
   send_results:
     name: Slack Report
-    needs: [setup, run_models_single_gpu, run_models_multi_gpu, run_pipelines_torch_gpu]
+    needs: [setup, run_models_single_gpu, run_pipelines_torch_gpu]
     if: ${{ always() }}
     uses: huggingface/transformers/.github/workflows/slack-report.yml@8c1c9c21337274881a41e13d61f9a1ce47a89204  # main
     with:
